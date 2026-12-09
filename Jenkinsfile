@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -20,26 +21,39 @@ pipeline {
             }
         }
 
+        stage('Verify Environment') {
+            steps {
+                nodejs(nodeJSInstallationName: 'NodeJS-22') {
+                    sh '''
+                        node --version
+                        npm --version
+                    '''
+                }
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
-                echo 'Installing dependencies...'
-                sh 'npm ci'
+                nodejs(nodeJSInstallationName: 'NodeJS-22') {
+                    sh 'npm ci'
+                }
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running automated tests...'
-                sh 'npm test'
+                nodejs(nodeJSInstallationName: 'NodeJS-22') {
+                    sh 'npm test'
+                }
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building application package...'
-                sh 'npm run build'
+                nodejs(nodeJSInstallationName: 'NodeJS-22') {
+                    sh 'npm run build'
+                }
 
-                echo 'Archiving build artifact...'
                 archiveArtifacts artifacts: 'dist/*.tgz',
                                  fingerprint: true
             }
@@ -47,8 +61,6 @@ pipeline {
 
         stage('Credentials Test') {
             steps {
-                echo 'Checking Jenkins credential binding...'
-
                 withCredentials([
                     string(
                         credentialsId: 'demo-api-token',
@@ -71,7 +83,7 @@ pipeline {
         }
 
         failure {
-            echo 'Pipeline failed. Check the failed stage and console output.'
+            echo 'Pipeline failed. Check the failed stage.'
         }
 
         always {
@@ -79,3 +91,4 @@ pipeline {
         }
     }
 }
+
