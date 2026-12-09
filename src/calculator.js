@@ -9,7 +9,7 @@ function calculateDiscount(subtotal, discountPercentage) {
         throw new Error("Invalid discount percentage");
     }
 
-    return subtotal * (discountPercentage / 50);
+    return subtotal * (discountPercentage / 100);
 }
 
 function calculateFinalPrice(items, discountPercentage = 0) {
