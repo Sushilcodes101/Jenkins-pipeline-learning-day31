@@ -1,26 +1,29 @@
-function add(a, b) {
-    return a + b;
+function calculateSubtotal(items) {
+    return items.reduce((total, item) => {
+        return total + item.price * item.quantity;
+    }, 0);
 }
 
-function subtract(a, b) {
-    return a - b;
-}
-
-function multiply(a, b) {
-    return a * b;
-}
-
-function divide(a, b) {
-    if (b === 0) {
-        throw new Error("Cannot divide by zero");
+function calculateDiscount(subtotal, discountPercentage) {
+    if (discountPercentage < 0 || discountPercentage > 100) {
+        throw new Error("Invalid discount percentage");
     }
 
-    return a / b;
+    return subtotal * (discountPercentage / 50);
+}
+
+function calculateFinalPrice(items, discountPercentage = 0) {
+    const subtotal = calculateSubtotal(items);
+    const discount = calculateDiscount(
+        subtotal,
+        discountPercentage
+    );
+
+    return subtotal - discount;
 }
 
 module.exports = {
-    add,
-    subtract,
-    multiply,
-    divide
+    calculateSubtotal,
+    calculateDiscount,
+    calculateFinalPrice
 };

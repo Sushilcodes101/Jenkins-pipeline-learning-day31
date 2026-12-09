@@ -1,24 +1,42 @@
 const test = require("node:test");
 const assert = require("node:assert");
 
-const calculator = require("../src/calculator.js");
+const {
+    calculateSubtotal,
+    calculateDiscount,
+    calculateFinalPrice
+} = require("../src/calculator");
 
-test("addition works", () => {
-    assert.strictEqual(calculator.add(5, 3), 8);
+const items = [
+    { name: "Laptop", price: 800, quantity: 1 },
+    { name: "Mouse", price: 50, quantity: 1 },
+    { name: "Keyboard", price: 100, quantity: 1 }
+];
+
+test("calculate order subtotal", () => {
+    assert.strictEqual(calculateSubtotal(items), 950);
 });
 
-test("subtraction works", () => {
-    assert.strictEqual(calculator.subtract(5, 3), 2);
+test("calculate 10 percent discount", () => {
+    assert.strictEqual(calculateDiscount(950, 10), 95);
 });
 
-test("multiplication works", () => {
-    assert.strictEqual(calculator.multiply(5, 3), 15);
+test("calculate final order price", () => {
+    assert.strictEqual(calculateFinalPrice(items, 10), 855);
 });
 
-test("division works", () => {
-    assert.strictEqual(calculator.divide(10, 2), 5);
+test("zero discount returns original price", () => {
+    assert.strictEqual(calculateFinalPrice(items, 0), 950);
 });
 
-test("division by zero throws an error", () => {
-    assert.throws(() => calculator.divide(10, 0));
+test("100 percent discount returns zero", () => {
+    assert.strictEqual(calculateFinalPrice(items, 100), 0);
+});
+
+test("negative discount is rejected", () => {
+    assert.throws(() => calculateDiscount(950, -10));
+});
+
+test("discount above 100 percent is rejected", () => {
+    assert.throws(() => calculateDiscount(950, 110));
 });
